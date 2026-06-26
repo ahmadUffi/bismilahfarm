@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---- Komponen desain publik "Kandang Berkah" (port dari Stitch) ---- */
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.active-filter {
+    background-color: #042c1b;
+    color: #ffffff;
+}
+
+.scroll-hide::-webkit-scrollbar {
+    display: none;
+}
