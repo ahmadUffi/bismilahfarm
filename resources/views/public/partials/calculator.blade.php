@@ -1,10 +1,10 @@
 <!-- Calculator Section -->
 <section class="py-xl bg-surface" id="calculator">
     <div class="max-w-container-max mx-auto px-gutter grid md:grid-cols-12 gap-xl items-center">
-        <div class="md:col-span-5">
-            <h2 class="text-display-lg-mobile md:text-headline-md font-headline-md text-primary mb-md">Simulasi Cicilan</h2>
-            <p class="text-body-lg text-on-surface-variant mb-lg">Hitung rencana keuangan Anda secara transparan tanpa biaya tersembunyi. Keberkahan dimulai dari perencanaan yang matang.</p>
-            <div class="bg-primary text-white p-lg rounded-2xl relative overflow-hidden">
+        <div class="md:col-span-5 order-last md:order-first">
+            <h2 class="text-display-lg-mobile md:text-headline-md font-headline-md text-primary mb-md" data-animate="fade-up">Simulasi Cicilan</h2>
+            <p class="text-body-lg text-on-surface-variant mb-lg" data-animate="fade-up" data-delay="80">Hitung rencana keuangan Anda secara transparan tanpa biaya tersembunyi. Keberkahan dimulai dari perencanaan yang matang.</p>
+            <div class="bg-primary text-white p-lg rounded-2xl relative overflow-hidden" data-animate="scale-in" data-delay="160">
                 <div class="relative z-10">
                     <span class="text-label-md opacity-70 block mb-xs">Estimasi Cicilan</span>
                     <h4 class="text-display-lg font-display-lg text-on-tertiary-container" id="calc-monthly">Rp&nbsp;0</h4>
@@ -15,7 +15,7 @@
                 </div>
             </div>
         </div>
-        <div class="md:col-span-7 bg-surface-container-low p-lg rounded-2xl border border-outline-variant shadow-sm">
+        <div class="md:col-span-7 bg-surface-container-low p-lg rounded-2xl border border-outline-variant shadow-sm order-first md:order-last" data-animate="fade-up" data-delay="100">
             <form class="flex flex-col gap-lg" id="installment-form">
                 <!-- Dropdown Select -->
                 <div>

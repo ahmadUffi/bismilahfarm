@@ -3,8 +3,8 @@
     <div class="max-w-container-max mx-auto px-gutter">
         <div class="flex flex-col md:flex-row justify-between items-end gap-md mb-xl">
             <div>
-                <h2 class="text-display-lg-mobile md:text-headline-md font-headline-md text-primary mb-xs">Pilih Kambingmu</h2>
-                <p class="text-body-md text-on-surface-variant">Koleksi ternak unggulan dengan standar kesehatan internasional.</p>
+                <h2 class="text-display-lg-mobile md:text-headline-md font-headline-md text-primary mb-xs" data-animate="fade-up">Pilih Kambingmu</h2>
+                <p class="text-body-md text-on-surface-variant" data-animate="fade-up" data-delay="80">Koleksi ternak unggulan dengan standar kesehatan internasional.</p>
             </div>
             <!-- Filter Pills -->
             <div class="flex gap-sm overflow-x-auto pb-sm md:pb-0 scroll-hide">
@@ -21,7 +21,9 @@
                 <div class="livestock-card bg-surface-container-low rounded-xl overflow-hidden border border-outline-variant hover:shadow-md transition-all group"
                      data-category="{{ $kambing->category }}"
                      data-name="{{ $kambing->name }}"
-                     data-price="{{ $kambing->price }}">
+                     data-price="{{ $kambing->price }}"
+                     data-animate="scale-in"
+                     data-delay="{{ $loop->index * 120 }}">
                     <div class="relative h-64 overflow-hidden">
                         @if($kambing->image_url)
                             <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

@@ -120,6 +120,22 @@
             if (!navbar) return;
             navbar.classList.toggle('shadow-lg', window.scrollY > 50);
         });
+
+        // ---- Scroll-reveal (Framer Motion equivalent via Intersection Observer) ----
+        var animEls = document.querySelectorAll('[data-animate]');
+        if ('IntersectionObserver' in window && animEls.length) {
+            var revealObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    var delay = parseInt(entry.target.getAttribute('data-delay') || '0', 10);
+                    setTimeout(function () {
+                        entry.target.classList.add('in-view');
+                    }, delay);
+                    revealObserver.unobserve(entry.target);
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+            animEls.forEach(function (el) { revealObserver.observe(el); });
+        }
     })();
 </script>
 @endverbatim

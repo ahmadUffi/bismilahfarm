@@ -1,118 +1,123 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+@php
+    $navLinks = [
+        ['route' => 'admin.dashboard',    'label' => 'Dashboard',   'icon' => 'dashboard', 'active' => request()->routeIs('admin.dashboard')],
+        ['route' => 'admin.kambing.index','label' => 'Kambing',     'icon' => 'pets',      'active' => request()->routeIs('admin.kambing.*')],
+        ['route' => 'admin.settings.edit','label' => 'Pengaturan',  'icon' => 'settings',  'active' => request()->routeIs('admin.settings.*')],
+    ];
+@endphp
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('admin.kambing.index')" :active="request()->routeIs('admin.kambing.*')">
-                        {{ __('Kambing') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
-                        {{ __('Pengaturan') }}
-                    </x-nav-link>
-                    <x-nav-link :href="url('/')" :active="false">
-                        {{ __('Lihat Situs') }}
-                    </x-nav-link>
+<nav x-data="{ open: false }" class="bg-primary shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center">
+
+            {{-- Brand --}}
+            <div class="flex items-center gap-6">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 shrink-0">
+                    <span class="material-symbols-outlined text-on-tertiary-container">eco</span>
+                    <span class="text-white font-semibold text-base hidden sm:block" style="font-family: 'Lora', serif;">
+                        {{ setting('site_name', 'Kandang Berkah') }}
+                    </span>
+                </a>
+
+                {{-- Desktop Links --}}
+                <div class="hidden sm:flex items-center gap-0.5">
+                    @foreach($navLinks as $link)
+                        <a href="{{ route($link['route']) }}"
+                           class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all
+                                  {{ $link['active']
+                                     ? 'bg-white/15 text-on-tertiary-container'
+                                     : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                            <span class="material-symbols-outlined text-[18px]">{{ $link['icon'] }}</span>
+                            {{ $link['label'] }}
+                        </a>
+                    @endforeach
+                    <a href="{{ url('/') }}" target="_blank"
+                       class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white/60 hover:bg-white/10 hover:text-white transition-all">
+                        <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+                        Lihat Situs
+                    </a>
                 </div>
             </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            {{-- User Dropdown (Desktop) --}}
+            <div class="hidden sm:block">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
+                        <button class="flex items-center gap-2 px-3 py-2 rounded-lg text-white/75 hover:bg-white/10 hover:text-white transition-all text-sm font-medium">
+                            <span class="material-symbols-outlined text-[18px]">account_circle</span>
+                            <span>{{ Auth::user()->name }}</span>
+                            <span class="material-symbols-outlined text-[16px] opacity-60">expand_more</span>
                         </button>
                     </x-slot>
-
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
+                            <span class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[16px] text-gray-400">manage_accounts</span>
+                                Profil &amp; Password
+                            </span>
                         </x-dropdown-link>
-
-                        <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-
                             <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                                onclick="event.preventDefault();this.closest('form').submit();">
+                                <span class="flex items-center gap-2 text-red-600">
+                                    <span class="material-symbols-outlined text-[16px]">logout</span>
+                                    Keluar
+                                </span>
                             </x-dropdown-link>
                         </form>
                     </x-slot>
                 </x-dropdown>
             </div>
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
+            {{-- Hamburger --}}
+            <button @click="open = !open"
+                    class="sm:hidden p-2 rounded-lg text-white/75 hover:bg-white/10 hover:text-white transition-all">
+                <span class="material-symbols-outlined" x-text="open ? 'close' : 'menu'">menu</span>
+            </button>
         </div>
     </div>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('admin.kambing.index')" :active="request()->routeIs('admin.kambing.*')">
-                {{ __('Kambing') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
-                {{ __('Pengaturan') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="url('/')">
-                {{ __('Lihat Situs') }}
-            </x-responsive-nav-link>
+    {{-- Mobile Menu --}}
+    <div x-show="open" class="sm:hidden border-t border-white/10">
+        <div class="px-4 pt-3 pb-2 space-y-0.5">
+            @foreach($navLinks as $link)
+                <a href="{{ route($link['route']) }}"
+                   class="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all
+                          {{ $link['active']
+                             ? 'bg-white/15 text-on-tertiary-container'
+                             : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <span class="material-symbols-outlined text-[18px]">{{ $link['icon'] }}</span>
+                    {{ $link['label'] }}
+                </a>
+            @endforeach
+            <a href="{{ url('/') }}" target="_blank"
+               class="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-white/60 hover:bg-white/10 hover:text-white transition-all">
+                <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+                Lihat Situs
+            </a>
         </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+        <div class="border-t border-white/10 px-4 py-3">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-white/50 text-[22px]">account_circle</span>
+                <div>
+                    <div class="text-white text-sm font-medium">{{ Auth::user()->name }}</div>
+                    <div class="text-white/50 text-xs">{{ Auth::user()->email }}</div>
+                </div>
             </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
+            <a href="{{ route('profile.edit') }}"
+               class="flex items-center gap-2 px-3 py-2 text-sm text-white/75 hover:bg-white/10 rounded-lg transition-all">
+                <span class="material-symbols-outlined text-[16px]">manage_accounts</span>
+                Profil &amp; Password
+            </a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit"
+                        class="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-300 hover:bg-white/10 rounded-lg transition-all">
+                    <span class="material-symbols-outlined text-[16px]">logout</span>
+                    Keluar
+                </button>
+            </form>
         </div>
     </div>
 </nav>
