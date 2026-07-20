@@ -1,0 +1,92 @@
+name: kandang-berkah
+
+services:
+
+  # ── Nginx: web server ──────────────────────────────────────
+  nginx:
+    build:
+      context: .
+      target: nginx
+    container_name: kb_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      # Serve uploaded images from shared storage volume
+      - storage_data:/var/www/html/storage/app/public:ro
+    depends_on:
+      - app
+    networks:
+      - kb_net
+
+  # ── App: PHP-FPM (Laravel) ─────────────────────────────────
+  app:
+    build:
+      context: .
+      target: app
+    container_name: kb_app
+    restart: unless-stopped
+    environment:
+      APP_NAME: "Kandang Berkah"
+      APP_ENV: production
+      APP_KEY: "base64:GANTI_DENGAN_KEY_ASLI_LIHAT_DEPLOY_MD"
+      APP_DEBUG: "false"
+      APP_URL: "http://localhost"       # Ganti dengan domain/IP server
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
+
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: kandang_berkah
+      DB_USERNAME: kandang
+      DB_PASSWORD: "RahasiaDB_2024"    # Ganti password ini
+
+      CACHE_DRIVER: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: public
+
+      # Set SEED_DB=true hanya saat deploy pertama kali
+      SEED_DB: "false"
+    volumes:
+      - storage_data:/var/www/html/storage/app/public
+      - bootstrap_cache:/var/www/html/bootstrap/cache
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - kb_net
+
+  # ── MySQL ──────────────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: kb_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: kandang_berkah
+      MYSQL_USER: kandang
+      MYSQL_PASSWORD: "RahasiaDB_2024"   # Harus sama dengan DB_PASSWORD di atas
+      MYSQL_ROOT_PASSWORD: "RootDB_2024" # Untuk akses root (backup dll)
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost",
+             "-ukandang", "-pRahasiaDB_2024"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - kb_net
+
+# ── Named volumes (data persisten) ────────────────────────────
+volumes:
+  db_data:
+  storage_data:
+  bootstrap_cache:
+
+# ── Internal network ──────────────────────────────────────────
+networks:
+  kb_net:
+    driver: bridge

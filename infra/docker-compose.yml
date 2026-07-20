@@ -1,0 +1,63 @@
+# ================================================================
+# INFRASTRUKTUR SHARED — jalankan SEKALI di VM
+# Semua project Laravel di VM ini akan connect ke sini.
+#
+# Cara jalankan:
+#   cd infra && docker compose up -d
+# ================================================================
+
+name: shared-infra
+
+services:
+
+  # ── Nginx Proxy Manager ──────────────────────────────────────
+  # Web UI untuk atur domain, SSL otomatis (Let's Encrypt)
+  # Akses UI: http://IP_VM:81
+  # Login awal: admin@example.com / changeme
+  proxy:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: infra_proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"    # HTTP semua domain
+      - "443:443"  # HTTPS semua domain
+      - "81:81"    # Web UI Nginx Proxy Manager
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+    networks:
+      - shared_net
+
+  # ── MySQL Shared ─────────────────────────────────────────────
+  # Satu instance MySQL untuk semua project.
+  # Setiap project punya DATABASE sendiri, bukan server sendiri.
+  db:
+    image: mysql:8.0
+    container_name: infra_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "GantiRootPasswordKuat"   # ← WAJIB DIGANTI
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost",
+             "-uroot", "-pGantiRootPasswordKuat"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - shared_net
+
+# ── Volume persisten ──────────────────────────────────────────
+volumes:
+  npm_data:
+  npm_letsencrypt:
+  db_data:
+
+# ── Network yang di-share ke semua project ────────────────────
+# Setiap project compose harus join network ini (external: true)
+networks:
+  shared_net:
+    name: shared_net   # Nama fixed agar project lain bisa reference
+    driver: bridge

@@ -1,0 +1,60 @@
+# ================================================================
+# KANDANG BERKAH — Mode Shared VM
+#
+# Gunakan file ini saat deploy di VM yang sudah punya:
+#   - Nginx Proxy Manager (dari infra/docker-compose.yml)
+#   - MySQL shared       (dari infra/docker-compose.yml)
+#
+# Cara jalankan:
+#   docker compose -f docker-compose.shared.yml up -d --build
+# ================================================================
+
+name: kandang-berkah
+
+services:
+
+  # ── Hanya PHP-FPM — Nginx & DB dari shared infra ─────────────
+  app:
+    build:
+      context: .
+      target: app
+    container_name: kb_app
+    restart: unless-stopped
+    environment:
+      APP_NAME: "Kandang Berkah"
+      APP_ENV: production
+      APP_KEY: "base64:GANTI_DENGAN_KEY_ASLI"
+      APP_DEBUG: "false"
+      APP_URL: "https://kandangberkah.com"   # ← domain asli
+
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
+
+      # Arahkan ke MySQL shared (container infra_db)
+      DB_CONNECTION: mysql
+      DB_HOST: infra_db       # nama container MySQL shared
+      DB_PORT: 3306
+      DB_DATABASE: kandang_berkah
+      DB_USERNAME: kandang_user
+      DB_PASSWORD: "PasswordProjectIni"
+
+      CACHE_DRIVER: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: public
+
+      SEED_DB: "false"
+    volumes:
+      - storage_data:/var/www/html/storage/app/public
+      - bootstrap_cache:/var/www/html/bootstrap/cache
+    networks:
+      - shared_net   # bergabung ke network infra
+
+volumes:
+  storage_data:
+  bootstrap_cache:
+
+networks:
+  # Gunakan network yang sudah ada dari infra/docker-compose.yml
+  shared_net:
+    external: true

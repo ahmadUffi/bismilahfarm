@@ -1,0 +1,39 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Node
+node_modules
+
+# Laravel runtime (dibuat ulang oleh container)
+vendor
+storage/app/public/*
+bootstrap/cache/*.php
+public/build
+
+# Environment (JANGAN masuk image)
+.env
+.env.*
+!.env.example
+
+# Docker files sendiri
+docker-compose*.yml
+Dockerfile
+.dockerignore
+docker/
+
+# Development / testing
+*.test
+tests/
+.phpunit*
+phpunit.xml
+phpstan.neon
+
+# Docs
+*.md
+DEPLOY.md
+
+# OS
+.DS_Store
+Thumbs.db
