@@ -182,4 +182,18 @@ class AdminSmokeTest extends TestCase
 
         $this->assertTrue(Hash::check('password-yang-sudah-diubah', $admin->fresh()->password));
     }
+
+    public function test_reseeding_does_not_reset_an_existing_product(): void
+    {
+        $kambing = Kambing::where('name', 'Gibas Super')->firstOrFail();
+        $kambing->update(['price' => 9990000, 'stock' => 17]);
+
+        $this->seed(KambingSeeder::class);
+
+        $this->assertDatabaseHas('kambings', [
+            'id' => $kambing->id,
+            'price' => 9990000,
+            'stock' => 17,
+        ]);
+    }
 }

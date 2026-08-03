@@ -10,7 +10,7 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL', 'admin@kandangberkah.id');
+        $email = env('ADMIN_EMAIL', 'admin@bismilahfarm.com');
         $password = env('ADMIN_PASSWORD', app()->environment('production') ? null : 'password');
 
         // A repeated seed must never reset the password of an existing admin.
@@ -23,7 +23,7 @@ class AdminUserSeeder extends Seeder
         }
 
         User::create([
-            'name' => 'Admin Kandang Berkah',
+            'name' => 'Admin bismilahfarm',
             'email' => $email,
             'password' => Hash::make($password),
             'email_verified_at' => now(),

@@ -85,7 +85,7 @@ class KambingSeeder extends Seeder
         ];
 
         foreach ($items as $item) {
-            Kambing::updateOrCreate(
+            Kambing::firstOrCreate(
                 ['name' => $item['name']],
                 array_merge($item, ['is_active' => true]),
             );

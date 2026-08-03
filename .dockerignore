@@ -17,11 +17,10 @@ public/build
 .env.*
 !.env.example
 
-# Docker files sendiri
+# Compose files tidak dibutuhkan di dalam image
 docker-compose*.yml
 Dockerfile
 .dockerignore
-docker/
 
 # Development / testing
 *.test

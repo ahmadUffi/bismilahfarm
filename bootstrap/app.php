@@ -12,8 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Coolify terminates HTTPS at its reverse proxy. Trust its forwarded
-        // headers so Laravel generates secure URLs and cookies correctly.
+        // HTTPS terminates at the reverse proxy. Trust its forwarded headers
+        // so Laravel generates secure URLs and cookies correctly.
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
