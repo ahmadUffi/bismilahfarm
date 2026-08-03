@@ -16,6 +16,7 @@ class SettingsSeeder extends Seeder
             'whatsapp_number' => '6281234567890',
             'instagram_url' => 'https://instagram.com/kandangberkah',
             'facebook_url' => 'https://facebook.com/kandangberkah',
+            'tiktok_url' => '',
             'contact_phone' => '+62 812-3456-7890',
             'contact_email' => 'info@kandangberkah.com',
             'footer_tagline' => 'Premium Agricultural Heritage. Kami berkomitmen menyediakan hewan ternak berkualitas tinggi untuk ritual suci dan konsumsi harian Anda.',

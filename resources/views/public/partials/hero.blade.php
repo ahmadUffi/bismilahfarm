@@ -16,7 +16,7 @@
             <!-- Stats Grid -->
             <div class="grid grid-cols-3 gap-md pt-lg border-t border-primary-container">
                 <div data-animate="slide-right" data-delay="300">
-                    <span class="text-headline-sm font-headline-sm text-on-tertiary-container block">{{ $kambings->count() }}+</span>
+                    <span class="text-headline-sm font-headline-sm text-on-tertiary-container block">{{ $kambings->sum('stock') }}+</span>
                     <span class="text-label-md text-surface-variant">Kambing Tersedia</span>
                 </div>
                 <div data-animate="slide-right" data-delay="420">

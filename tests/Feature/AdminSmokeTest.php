@@ -30,6 +30,7 @@ class AdminSmokeTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Gibas Super')
+            ->assertSee('23+')
             ->assertSee('Simulasi Cicilan')
             ->assertSee('6281234567890');
     }
@@ -100,15 +101,18 @@ class AdminSmokeTest extends TestCase
             'whatsapp_number' => '628999000111',
             'instagram_url' => 'https://instagram.com/baru',
             'facebook_url' => 'https://facebook.com/baru',
+            'tiktok_url' => 'https://www.tiktok.com/@bismilahfarm',
             'contact_email' => 'baru@example.com',
         ])->assertRedirect('/admin/settings');
 
         $this->assertEquals('628999000111', Setting::get('whatsapp_number'));
+        $this->assertEquals('https://www.tiktok.com/@bismilahfarm', Setting::get('tiktok_url'));
 
         // Landing memuat nomor WA & sosmed baru
         $this->get('/')
             ->assertSee('628999000111')
-            ->assertSee('instagram.com/baru');
+            ->assertSee('instagram.com/baru')
+            ->assertSee('tiktok.com/@bismilahfarm');
     }
 
     public function test_admin_can_manage_gallery_with_a_maximum_of_eight_images(): void

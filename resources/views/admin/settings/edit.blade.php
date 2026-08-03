@@ -108,6 +108,15 @@
                                placeholder="https://facebook.com/..." class="{{ $input }}">
                         @error('facebook_url') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[15px] text-gray-800">music_note</span>
+                            TikTok URL
+                        </label>
+                        <input type="url" name="tiktok_url" value="{{ $val('tiktok_url') }}"
+                               placeholder="https://www.tiktok.com/@username" class="{{ $input }}">
+                        @error('tiktok_url') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
                 </div>
             </div>
 

@@ -24,6 +24,7 @@ class UpdateSettingRequest extends FormRequest
             'whatsapp_number' => ['nullable', 'string', 'max:30'],
             'instagram_url' => ['nullable', 'url', 'max:255'],
             'facebook_url' => ['nullable', 'url', 'max:255'],
+            'tiktok_url' => ['nullable', 'url', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:50'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'footer_tagline' => ['nullable', 'string', 'max:1000'],
