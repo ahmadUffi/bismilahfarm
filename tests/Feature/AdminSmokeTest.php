@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\GalleryImage;
 use App\Models\Kambing;
 use App\Models\Setting;
 use App\Models\User;
@@ -43,6 +44,7 @@ class AdminSmokeTest extends TestCase
     {
         $this->get('/admin')->assertRedirect('/login');
         $this->get('/admin/kambing')->assertRedirect('/login');
+        $this->get('/admin/gallery')->assertRedirect('/login');
         $this->get('/admin/settings')->assertRedirect('/login');
     }
 
@@ -61,6 +63,7 @@ class AdminSmokeTest extends TestCase
             'weight' => '20kg',
             'age' => '1 Tahun',
             'price' => 1500000,
+            'stock' => 7,
             'image_file' => UploadedFile::fake()->image('uji.jpg'),
             'is_active' => '1',
             'is_premium' => '1',
@@ -69,6 +72,7 @@ class AdminSmokeTest extends TestCase
 
         $kambing = Kambing::where('name', 'Kambing Uji')->firstOrFail();
         $this->assertTrue($kambing->is_premium);
+        $this->assertSame(7, $kambing->stock);
         $this->assertNotNull($kambing->image);
         Storage::disk('public')->assertExists($kambing->image);
 
@@ -77,9 +81,10 @@ class AdminSmokeTest extends TestCase
             'name' => 'Kambing Uji Edit',
             'category' => 'besar',
             'price' => 2000000,
+            'stock' => 3,
             'is_active' => '1',
         ])->assertRedirect('/admin/kambing');
-        $this->assertDatabaseHas('kambings', ['id' => $kambing->id, 'name' => 'Kambing Uji Edit', 'category' => 'besar']);
+        $this->assertDatabaseHas('kambings', ['id' => $kambing->id, 'name' => 'Kambing Uji Edit', 'category' => 'besar', 'stock' => 3]);
 
         // delete
         $this->actingAs($admin)->delete("/admin/kambing/{$kambing->id}")->assertRedirect('/admin/kambing');
@@ -104,6 +109,54 @@ class AdminSmokeTest extends TestCase
         $this->get('/')
             ->assertSee('628999000111')
             ->assertSee('instagram.com/baru');
+    }
+
+    public function test_admin_can_manage_gallery_with_a_maximum_of_eight_images(): void
+    {
+        Storage::fake('public');
+        GalleryImage::query()->delete();
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->get('/admin/gallery')
+            ->assertOk()
+            ->assertSee('Kelola Galeri');
+
+        foreach (range(1, 8) as $number) {
+            $this->actingAs($admin)->post('/admin/gallery', [
+                'image_file' => UploadedFile::fake()->image("galeri-{$number}.jpg"),
+                'alt_text' => "Galeri {$number}",
+            ])->assertRedirect('/admin/gallery');
+        }
+
+        $this->assertSame(8, GalleryImage::count());
+
+        $this->actingAs($admin)->post('/admin/gallery', [
+            'image_file' => UploadedFile::fake()->image('kelebihan.jpg'),
+        ])->assertSessionHasErrors('image_file');
+
+        $image = GalleryImage::firstOrFail();
+        $path = $image->image;
+        $this->actingAs($admin)->delete("/admin/gallery/{$image->id}")
+            ->assertRedirect('/admin/gallery');
+
+        $this->assertDatabaseMissing('gallery_images', ['id' => $image->id]);
+        Storage::disk('public')->assertMissing($path);
+    }
+
+    public function test_admin_can_replace_the_hero_image(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->put('/admin/settings', [
+            'site_name' => 'bismilahfarm',
+            'hero_image_file' => UploadedFile::fake()->image('hero-baru.jpg'),
+        ])->assertRedirect('/admin/settings');
+
+        $heroImage = Setting::get('hero_image');
+        $this->assertNotNull($heroImage);
+        Storage::disk('public')->assertExists($heroImage);
+        $this->get('/')->assertSee(Storage::url($heroImage), false);
     }
 
     public function test_admin_can_change_password(): void

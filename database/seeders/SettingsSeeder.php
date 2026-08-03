@@ -10,7 +10,7 @@ class SettingsSeeder extends Seeder
     public function run(): void
     {
         $defaults = [
-            'site_name' => 'Kandang Berkah',
+            'site_name' => 'bismilahfarm',
             'hero_title' => 'Kambing Segar Langsung dari Kandang ke Meja Anda',
             'hero_subtitle' => 'Nikmati layanan qurban dan aqiqah premium dengan transparansi penuh, pemeliharaan organik, dan sistem pembayaran fleksibel untuk keberkahan keluarga Anda.',
             'whatsapp_number' => '6281234567890',

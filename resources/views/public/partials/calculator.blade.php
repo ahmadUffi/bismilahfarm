@@ -21,10 +21,10 @@
                 <div>
                     <label class="block text-label-md font-data-bold text-primary mb-sm">Pilih Kambing</label>
                     <select class="w-full bg-white border border-outline-variant rounded-lg p-md text-body-md focus:ring-2 focus:ring-secondary focus:border-transparent outline-none" id="goat-select">
-                        @forelse($kambings as $kambing)
+                        @forelse($kambings->where('stock', '>', 0) as $kambing)
                             <option value="{{ $kambing->price }}" data-name="{{ $kambing->name }}">{{ $kambing->name }} - {{ $kambing->price_formatted }}</option>
                         @empty
-                            <option value="0" data-name="-">Belum ada kambing</option>
+                            <option value="0" data-name="-">Belum ada kambing tersedia</option>
                         @endforelse
                     </select>
                 </div>

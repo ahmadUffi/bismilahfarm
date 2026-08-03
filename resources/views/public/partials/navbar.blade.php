@@ -2,7 +2,7 @@
 <nav class="fixed top-0 w-full z-50 bg-primary shadow-sm" id="navbar">
     <div class="flex justify-between items-center max-w-container-max mx-auto px-gutter py-sm">
         <div class="flex items-center gap-xs">
-            <a href="#" class="text-headline-sm font-headline-sm font-bold text-surface">{{ setting('site_name', 'Kandang Berkah') }}</a>
+            <a href="#" class="text-headline-sm font-headline-sm font-bold text-surface">{{ setting('site_name', 'bismilahfarm') }}</a>
         </div>
         <!-- Desktop Nav -->
         <div class="hidden md:flex gap-lg items-center">

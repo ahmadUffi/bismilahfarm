@@ -76,7 +76,7 @@ class KambingController extends Controller
     protected function extractData(StoreKambingRequest $request, ?Kambing $kambing = null): array
     {
         $data = $request->only([
-            'name', 'category', 'weight', 'age', 'price',
+            'name', 'category', 'weight', 'age', 'price', 'stock',
             'is_premium', 'is_active', 'description', 'sort_order',
         ]);
 

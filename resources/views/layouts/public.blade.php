@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>{{ setting('site_name', 'Kandang Berkah') }} | Premium Agricultural Heritage</title>
+    <title>{{ setting('site_name', 'bismilahfarm') }} | Premium Agricultural Heritage</title>
     <meta name="description" content="{{ setting('hero_subtitle') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">

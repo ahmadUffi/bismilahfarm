@@ -22,6 +22,7 @@ class StoreKambingRequest extends FormRequest
             'weight' => ['nullable', 'string', 'max:100'],
             'age' => ['nullable', 'string', 'max:100'],
             'price' => ['required', 'integer', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
             'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'image_url' => ['nullable', 'url', 'max:2048'],
             'is_premium' => ['nullable', 'boolean'],

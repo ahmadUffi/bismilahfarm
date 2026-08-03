@@ -15,6 +15,7 @@ class Kambing extends Model
         'weight',
         'age',
         'price',
+        'stock',
         'image',
         'is_premium',
         'is_active',
@@ -24,6 +25,7 @@ class Kambing extends Model
 
     protected $casts = [
         'price' => 'integer',
+        'stock' => 'integer',
         'is_premium' => 'boolean',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
@@ -50,7 +52,7 @@ class Kambing extends Model
      */
     public function getPriceFormattedAttribute(): string
     {
-        return 'Rp ' . number_format((int) $this->price, 0, ',', '.');
+        return 'Rp '.number_format((int) $this->price, 0, ',', '.');
     }
 
     public function scopeActive(Builder $query): Builder

@@ -2,6 +2,7 @@
     $navLinks = [
         ['route' => 'admin.dashboard',    'label' => 'Dashboard',   'icon' => 'dashboard', 'active' => request()->routeIs('admin.dashboard')],
         ['route' => 'admin.kambing.index','label' => 'Kambing',     'icon' => 'pets',      'active' => request()->routeIs('admin.kambing.*')],
+        ['route' => 'admin.gallery.index','label' => 'Galeri',      'icon' => 'photo_library', 'active' => request()->routeIs('admin.gallery.*')],
         ['route' => 'admin.settings.edit','label' => 'Pengaturan',  'icon' => 'settings',  'active' => request()->routeIs('admin.settings.*')],
     ];
 @endphp
@@ -15,7 +16,7 @@
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2 shrink-0">
                     <span class="material-symbols-outlined text-on-tertiary-container">eco</span>
                     <span class="text-white font-semibold text-base hidden sm:block" style="font-family: 'Lora', serif;">
-                        {{ setting('site_name', 'Kandang Berkah') }}
+                        {{ setting('site_name', 'bismilahfarm') }}
                     </span>
                 </a>
 

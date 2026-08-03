@@ -15,7 +15,7 @@
             </div>
         @endif
 
-        <form action="{{ route('admin.settings.update') }}" method="POST" class="space-y-5">
+        <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
             @method('PUT')
 
@@ -45,6 +45,20 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1.5">Subjudul Hero</label>
                         <textarea name="hero_subtitle" rows="2" class="{{ $input }}">{{ $val('hero_subtitle') }}</textarea>
                         @error('hero_subtitle') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Gambar Hero</label>
+                        @php
+                            $heroImage = $settings['hero_image'] ?? null;
+                            $heroImageUrl = $heroImage ? \Illuminate\Support\Facades\Storage::url($heroImage) : asset('images/perternak.png');
+                        @endphp
+                        <img src="{{ $heroImageUrl }}" alt="Gambar hero saat ini" class="w-full max-w-sm aspect-square object-cover rounded-xl shadow-sm border border-gray-100 mb-3">
+                        <input type="file" name="hero_image_file" accept="image/jpeg,image/png,image/webp"
+                               class="block w-full text-sm text-gray-600 border border-dashed border-gray-300 rounded-lg p-3 bg-gray-50
+                                      file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-medium
+                                      file:bg-primary file:text-white hover:file:bg-secondary file:cursor-pointer">
+                        <p class="text-xs text-gray-400 mt-1">JPG, PNG, atau WebP. Maksimal 4 MB. Disarankan gambar persegi.</p>
+                        @error('hero_image_file') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
             </div>

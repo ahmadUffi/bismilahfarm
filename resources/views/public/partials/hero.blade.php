@@ -31,10 +31,11 @@
         </div>
         <div class="hidden md:flex justify-center relative">
             <div class="absolute -inset-10 bg-on-tertiary-container opacity-10 rounded-full blur-3xl"></div>
-            @php $heroKambing = $kambings->firstWhere('is_premium', true) ?? $kambings->first(); @endphp
-            @if($heroKambing && $heroKambing->image_url)
-                <img alt="Kambing premium {{ $heroKambing->name }}" class="relative z-10 w-full max-w-md rounded-2xl object-cover shadow-2xl aspect-square" src="{{ $heroKambing->image_url }}" data-animate="scale-in" data-delay="300">
-            @endif
+            @php
+                $heroImage = setting('hero_image');
+                $heroImageUrl = $heroImage ? \Illuminate\Support\Facades\Storage::url($heroImage) : asset('images/perternak.png');
+            @endphp
+            <img alt="Peternak bersama kambing di kandang" class="relative z-10 w-full max-w-md rounded-2xl object-cover shadow-2xl aspect-square" src="{{ $heroImageUrl }}" data-animate="scale-in" data-delay="300">
         </div>
     </div>
 </section>

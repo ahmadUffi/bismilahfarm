@@ -66,6 +66,7 @@
                             <th class="px-4 py-3 text-left font-medium">Kategori</th>
                             <th class="px-4 py-3 text-left font-medium">Berat</th>
                             <th class="px-4 py-3 text-left font-medium">Harga</th>
+                            <th class="px-4 py-3 text-left font-medium">Stok</th>
                             <th class="px-4 py-3 text-left font-medium">Status</th>
                             <th class="px-4 py-3 text-right font-medium">Aksi</th>
                         </tr>
@@ -100,6 +101,11 @@
                                 <td class="px-4 py-3 text-gray-600">{{ $kambing->weight ?: '—' }}</td>
                                 <td class="px-4 py-3 font-medium text-primary">{{ $kambing->price_formatted }}</td>
                                 <td class="px-4 py-3">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $kambing->stock > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                                        {{ $kambing->stock > 0 ? $kambing->stock . ' tersedia' : 'Habis' }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3">
                                     @if ($kambing->is_active)
                                         <span class="inline-flex items-center gap-1 text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full font-medium">
                                             <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
@@ -132,7 +138,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-4 py-16 text-center text-gray-400">
+                                <td colspan="8" class="px-4 py-16 text-center text-gray-400">
                                     <span class="material-symbols-outlined text-5xl block mb-2 opacity-30">pets</span>
                                     <p class="text-sm">Belum ada data kambing.</p>
                                 </td>

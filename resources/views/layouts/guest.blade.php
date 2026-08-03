@@ -25,13 +25,13 @@
                 <div class="relative z-10 flex items-center gap-2">
                     <span class="material-symbols-outlined text-on-tertiary-container text-3xl">eco</span>
                     <span class="text-white text-xl font-semibold" style="font-family: 'Lora', serif;">
-                        {{ setting('site_name', 'Kandang Berkah') }}
+                        {{ setting('site_name', 'bismilahfarm') }}
                     </span>
                 </div>
 
                 <div class="relative z-10 space-y-4">
                     <h1 class="text-4xl font-bold text-white leading-tight" style="font-family: 'Lora', serif;">
-                        Panel Admin<br>Kandang Berkah
+                    Panel Admin<br>bismilahfarm
                     </h1>
                     <p class="text-white/70 text-lg leading-relaxed">
                         Kelola stok kambing, pengaturan sosial media, dan semua informasi situs dari satu tempat.
@@ -50,7 +50,7 @@
                 <div class="lg:hidden flex items-center gap-2 mb-8 text-primary">
                     <span class="material-symbols-outlined text-2xl">eco</span>
                     <span class="text-lg font-semibold" style="font-family: 'Lora', serif;">
-                        {{ setting('site_name', 'Kandang Berkah') }}
+                    {{ setting('site_name', 'bismilahfarm') }}
                     </span>
                 </div>
 

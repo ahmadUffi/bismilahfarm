@@ -2,7 +2,7 @@
 <footer class="bg-primary text-white border-t border-primary-container">
     <div class="max-w-container-max mx-auto px-gutter py-xl flex flex-col md:flex-row justify-between gap-xl">
         <div class="max-w-md">
-            <h2 class="text-headline-md font-headline-md text-on-tertiary-container mb-md">{{ setting('site_name', 'Kandang Berkah') }}</h2>
+            <h2 class="text-headline-md font-headline-md text-on-tertiary-container mb-md">{{ setting('site_name', 'bismilahfarm') }}</h2>
             <p class="text-body-md text-secondary-fixed opacity-80 mb-md">{{ setting('footer_tagline') }}</p>
             <div class="flex gap-md">
                 @if(setting('instagram_url'))
@@ -48,7 +48,7 @@
                     @endif
                     @if(setting('whatsapp_number'))
                         <li>
-                            <a class="bg-secondary px-md py-xs rounded flex items-center gap-xs text-white font-data-bold mt-xs hover:bg-on-secondary-container transition-colors w-fit" href="{{ wa_link('Halo ' . setting('site_name', 'Kandang Berkah') . ', saya ingin bertanya tentang ketersediaan kambing.') }}" target="_blank" rel="noopener">
+                <a class="bg-secondary px-md py-xs rounded flex items-center gap-xs text-white font-data-bold mt-xs hover:bg-on-secondary-container transition-colors w-fit" href="{{ wa_link('Halo ' . setting('site_name', 'bismilahfarm') . ', saya ingin bertanya tentang ketersediaan kambing.') }}" target="_blank" rel="noopener">
                                 <span class="material-symbols-outlined text-sm">chat</span>
                                 WhatsApp
                             </a>
@@ -59,6 +59,6 @@
         </div>
     </div>
     <div class="border-t border-primary-container py-md text-center">
-        <p class="text-label-md text-secondary-fixed opacity-50">© {{ date('Y') }} {{ setting('site_name', 'Kandang Berkah') }} - Premium Agricultural Heritage. Semua hak cipta dilindungi.</p>
+        <p class="text-label-md text-secondary-fixed opacity-50">© {{ date('Y') }} {{ setting('site_name', 'bismilahfarm') }} - Premium Agricultural Heritage. Semua hak cipta dilindungi.</p>
     </div>
 </footer>

@@ -36,6 +36,11 @@
                         @if($kambing->is_premium)
                             <div class="absolute top-sm right-sm bg-on-tertiary-container text-tertiary px-sm py-xs rounded font-data-bold text-xs uppercase">Premium</div>
                         @endif
+                        @if($kambing->stock === 0)
+                            <div class="absolute inset-0 bg-black/45 flex items-center justify-center">
+                                <span class="bg-white text-primary px-md py-sm rounded-lg font-data-bold uppercase tracking-wide">Stok Habis</span>
+                            </div>
+                        @endif
                     </div>
                     <div class="p-md flex flex-col gap-sm">
                         <h3 class="text-headline-sm font-headline-sm text-primary">{{ $kambing->name }}</h3>
@@ -43,12 +48,15 @@
                             <div class="text-label-md text-on-surface-variant">Berat: <span class="text-primary font-data-bold">{{ $kambing->weight ?: '-' }}</span></div>
                             <div class="text-label-md text-on-surface-variant">Umur: <span class="text-primary font-data-bold">{{ $kambing->age ?: '-' }}</span></div>
                         </div>
-                        <div class="flex justify-between items-center pt-xs">
+                        <div class="flex justify-between items-center pt-xs gap-sm">
                             <span class="text-headline-sm font-headline-sm text-secondary">{{ $kambing->price_formatted }}</span>
+                            <span class="text-label-md font-data-bold {{ $kambing->stock > 0 ? 'text-primary' : 'text-error' }}">
+                                Stok: {{ $kambing->stock }}
+                            </span>
                         </div>
                         <div class="grid grid-cols-2 gap-sm mt-xs">
-                            <button type="button" class="btn-beli bg-primary text-white py-sm rounded font-data-bold hover:bg-secondary transition-colors">Beli</button>
-                            <button type="button" class="btn-cicil border border-primary text-primary py-sm rounded font-data-bold hover:bg-primary-fixed transition-colors">Cicil</button>
+                            <button type="button" @disabled($kambing->stock === 0) class="btn-beli bg-primary text-white py-sm rounded font-data-bold hover:bg-secondary transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Beli</button>
+                            <button type="button" @disabled($kambing->stock === 0) class="btn-cicil border border-primary text-primary py-sm rounded font-data-bold hover:bg-primary-fixed transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Cicil</button>
                         </div>
                     </div>
                 </div>

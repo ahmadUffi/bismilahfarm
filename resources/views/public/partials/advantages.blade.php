@@ -2,7 +2,7 @@
 <section class="py-xl bg-primary relative overflow-hidden" id="advantages">
     <div class="max-w-container-max mx-auto px-gutter relative z-10">
         <div class="text-center mb-xl">
-            <h2 class="text-headline-md font-headline-md text-white" data-animate="fade-up">Mengapa {{ setting('site_name', 'Kandang Berkah') }}?</h2>
+            <h2 class="text-headline-md font-headline-md text-white" data-animate="fade-up">Mengapa {{ setting('site_name', 'bismilahfarm') }}?</h2>
             <p class="text-body-md text-secondary-fixed opacity-80 mt-xs" data-animate="fade-up" data-delay="100">Kualitas yang kami jaga untuk ketenangan Anda beribadah.</p>
         </div>
         <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-lg">
