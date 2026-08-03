@@ -1,335 +1,323 @@
-# Deploy Kandang Berkah — Panduan Lengkap
+# Deployment bismilahfarm
 
-Panduan ini untuk deploy aplikasi Laravel **Kandang Berkah** ke server menggunakan Docker Compose.  
-Satu perintah sudah cukup untuk menjalankan seluruh stack: **Nginx + PHP-FPM + MySQL**.
+Panduan ini adalah satu-satunya acuan deployment production bismilahfarm ke VPS. Stack menggunakan Docker Compose dengan Nginx, Laravel PHP-FPM, MySQL, serta Certbot dari host VPS untuk HTTPS Let's Encrypt.
 
----
+Database dan gambar upload disimpan dalam Docker named volumes sehingga tetap ada ketika container diperbarui atau dibangun ulang.
 
-## Prasyarat
+## Arsitektur
 
-Pastikan server sudah terinstal:
+```text
+Internet
+   |
+   | 80 / 443
+   v
+Nginx (Docker, SSL termination)
+   |
+   v
+Laravel PHP-FPM (Docker)
+   |
+   v
+MySQL (Docker, tidak diekspos ke internet)
+```
 
-| Software | Versi minimal |
-|---|---|
-| Docker | 24.x |
-| Docker Compose | v2 (`docker compose`, bukan `docker-compose`) |
-| Git | — |
+## 1. Persiapan VPS
 
-Cek dengan:
+Pastikan VPS memiliki:
+
+- Ubuntu/Debian;
+- Docker Engine dan Docker Compose v2;
+- Git;
+- Certbot;
+- port 80 dan 443 terbuka.
+
+Periksa instalasi:
+
 ```bash
 docker --version
 docker compose version
+git --version
 ```
 
----
-
-## 1. Clone Repositori
+Install Certbot:
 
 ```bash
-git clone <url-repo> kandang-berkah
-cd kandang-berkah
+sudo apt update
+sudo apt install -y certbot
 ```
 
----
+## 2. DNS
 
-## 2. Generate APP_KEY
+Buat record DNS berikut:
 
-Buat kunci enkripsi Laravel yang unik untuk deployment ini:
+```text
+Type  : A
+Name  : @
+Value : IP publik VPS
+TTL   : Auto
+```
+
+Pastikan domain sudah mengarah ke VPS:
 
 ```bash
-# Jalankan di mesin lokal (butuh PHP 8) atau pakai online generator
-php -r "echo 'base64:' . base64_encode(random_bytes(32)) . PHP_EOL;"
+getent hosts domain-anda.com
 ```
 
-Salin hasilnya — format: `base64:xxxx...` (44 karakter base64).
-
----
-
-## 3. Edit Konfigurasi di `docker-compose.yml`
-
-Buka `docker-compose.yml` dan ganti nilai berikut:
-
-```yaml
-# Bagian service 'app':
-APP_KEY:   "base64:ISI_KEY_YANG_SUDAH_DIGENERATE"
-APP_URL:   "http://IP_SERVER_ATAU_DOMAIN_ANDA"
-DB_PASSWORD: "GantiPasswordIni"      # ← pilih password kuat
-
-# Bagian service 'db':
-MYSQL_PASSWORD:      "GantiPasswordIni"  # ← harus sama dengan DB_PASSWORD
-MYSQL_ROOT_PASSWORD: "PasswordRootKuat"
-```
-
-> **Untuk deploy pertama kali**, set juga:
-> ```yaml
-> SEED_DB: "true"
-> ```
-> Ini akan mengisi database dengan data awal (6 kambing contoh + settings).  
-> Setelah deploy pertama **kembalikan ke `"false"`** agar tidak terduplikasi saat restart.
-
----
-
-## 4. Deploy — Satu Perintah
+## 3. Pastikan port 80 dan 443 kosong
 
 ```bash
-docker compose up -d --build
+sudo ss -ltnp | grep -E ':80 |:443 ' || true
+docker ps --format 'table {{.Names}}\t{{.Ports}}'
 ```
 
-Proses ini akan:
-1. Build image Node.js → compile Vite assets (JS/CSS)
-2. Build image PHP-FPM → install Composer, copy source
-3. Build image Nginx → static files baked-in
-4. Start MySQL → tunggu healthcheck
-5. Start App → jalankan migrasi, seeding (jika `SEED_DB=true`), cache
-6. Start Nginx → siap menerima request
-
-Pantau progres:
-```bash
-docker compose logs -f app
-```
-
-Tunggu sampai muncul:
-```
-► Menjalankan PHP-FPM...
-```
-
----
-
-## 5. Verifikasi
+Jika Nginx atau Apache dari host memakai port tersebut:
 
 ```bash
-# Cek semua container berjalan
-docker compose ps
-
-# Buka di browser
-curl -I http://localhost
-# Atau buka http://IP_SERVER di browser
+sudo systemctl disable --now nginx 2>/dev/null || true
+sudo systemctl disable --now apache2 2>/dev/null || true
 ```
 
-Login admin: `http://IP_SERVER/login`
-- Email: `admin@kandangberkah.id`
-- Password: `password` ← **ganti segera setelah login!**
+## 4. Clone repository
 
----
+```bash
+git clone URL_REPOSITORY bismilahfarm
+cd bismilahfarm
+```
 
-## 6. Setelah Login Pertama
+Untuk repository yang sudah ada:
 
-1. Pergi ke **Profil** → ganti password
-2. Pergi ke **Pengaturan** → isi nomor WhatsApp, Instagram, Facebook
+```bash
+cd /path/ke/bismilahfarm
+git pull
+```
 
----
+## 5. Konfigurasi environment production
 
-## Perintah Berguna
+```bash
+cp .env.vps.example .env.vps
+nano .env.vps
+```
+
+Buat secret production:
+
+```bash
+echo "base64:$(openssl rand -base64 32)"
+openssl rand -hex 24
+openssl rand -hex 24
+openssl rand -base64 24
+```
+
+Masukkan hasil tersebut ke:
+
+```dotenv
+DOMAIN=domain-anda.com
+SSL_EMAIL=admin@domain-anda.com
+APP_KEY=base64:HASIL_RANDOM
+DB_PASSWORD=HASIL_RANDOM
+DB_ROOT_PASSWORD=HASIL_RANDOM
+ADMIN_EMAIL=admin@domain-anda.com
+ADMIN_PASSWORD=HASIL_RANDOM
+```
+
+Jangan commit `.env.vps` karena berisi kredensial production.
+
+## 6. Membuat sertifikat SSL pertama
+
+Muat konfigurasi domain dari `.env.vps`:
+
+```bash
+set -a
+. ./.env.vps
+set +a
+```
+
+Jalankan Nginx sementara untuk menjawab HTTP challenge:
+
+```bash
+mkdir -p docker/certbot/www
+
+docker run --rm -d \
+  --name bismilahfarm-certbot-bootstrap \
+  -p 80:80 \
+  -v "$PWD/docker/certbot/www:/usr/share/nginx/html:ro" \
+  nginx:alpine
+```
+
+Minta sertifikat Let's Encrypt:
+
+```bash
+sudo certbot certonly \
+  --webroot \
+  --webroot-path "$PWD/docker/certbot/www" \
+  --domain "$DOMAIN" \
+  --email "$SSL_EMAIL" \
+  --agree-tos \
+  --no-eff-email
+```
+
+Hentikan Nginx sementara dan periksa sertifikat:
+
+```bash
+docker stop bismilahfarm-certbot-bootstrap
+sudo ls -la "/etc/letsencrypt/live/$DOMAIN/"
+```
+
+## 7. Build dan menjalankan aplikasi
+
+```bash
+docker compose --env-file .env.vps up -d --build
+```
+
+Proses startup akan:
+
+1. membangun aset frontend;
+2. memasang dependency PHP production;
+3. menunggu MySQL sehat;
+4. menjalankan migrasi database;
+5. menjalankan seeder secara aman;
+6. membuat storage link dan cache Laravel;
+7. menjalankan Nginx dengan HTTPS.
+
+Periksa container dan log:
+
+```bash
+docker compose --env-file .env.vps ps
+docker compose --env-file .env.vps logs -f app nginx
+```
+
+Verifikasi aplikasi:
+
+```bash
+curl -I "https://$DOMAIN"
+curl -I "https://$DOMAIN/up"
+```
+
+Login admin tersedia di:
+
+```text
+https://domain-anda.com/login
+```
+
+Gunakan `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `.env.vps`.
+
+## 8. Renewal SSL otomatis
+
+Certbot menyimpan metode webroot sehingga timer bawaan bisa memperpanjang sertifikat tanpa menghentikan Nginx. Buat deploy hook agar Nginx membaca sertifikat baru:
+
+```bash
+sudo tee /etc/letsencrypt/renewal-hooks/deploy/reload-bismilahfarm-nginx >/dev/null <<'EOF'
+#!/bin/sh
+cd /PATH/ABSOLUT/KE/bismilahfarm
+docker compose --env-file .env.vps exec -T nginx nginx -s reload
+EOF
+
+sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/reload-bismilahfarm-nginx
+```
+
+Ganti `/PATH/ABSOLUT/KE/bismilahfarm` dengan hasil perintah `pwd`, kemudian uji renewal:
+
+```bash
+sudo certbot renew --dry-run
+```
+
+## Update aplikasi
+
+```bash
+cd /path/ke/bismilahfarm
+git pull
+docker compose --env-file .env.vps up -d --build
+```
+
+Migrasi berjalan otomatis. Named volumes database dan gambar upload tidak dihapus.
+
+## Perintah operasional
 
 ### Melihat log
-```bash
-docker compose logs -f          # semua service
-docker compose logs -f app      # hanya PHP/Laravel
-docker compose logs -f nginx    # hanya Nginx
-docker compose logs -f db       # hanya MySQL
-```
-
-### Masuk ke container
-```bash
-docker compose exec app sh      # shell PHP-FPM
-docker compose exec db mysql -ukandang -p kandang_berkah  # MySQL CLI
-```
-
-### Artisan commands
-```bash
-docker compose exec app php artisan tinker
-docker compose exec app php artisan queue:work
-docker compose exec app php artisan cache:clear
-```
-
-### Backup database
-```bash
-docker compose exec db mysqldump \
-    -ukandang -pRahasiaDB_2024 kandang_berkah \
-    > backup_$(date +%Y%m%d).sql
-```
-
-### Restore database
-```bash
-cat backup_2024xxxx.sql | docker compose exec -T db \
-    mysql -ukandang -pRahasiaDB_2024 kandang_berkah
-```
-
----
-
-## Update Aplikasi (Redeployment)
-
-Saat ada update kode:
 
 ```bash
-git pull
-
-# Rebuild dan restart (tanpa menghapus data)
-docker compose up -d --build
+docker compose --env-file .env.vps logs -f
+docker compose --env-file .env.vps logs -f app
+docker compose --env-file .env.vps logs -f nginx
+docker compose --env-file .env.vps logs -f db
 ```
 
-Data MySQL dan gambar yang di-upload **tetap aman** (tersimpan di named volumes).
-
----
-
-## Hapus Semua (Reset Total)
-
-> ⚠️ Ini menghapus semua data termasuk database dan gambar!
+### Menjalankan Artisan
 
 ```bash
-docker compose down -v
+docker compose --env-file .env.vps exec app php artisan about
+docker compose --env-file .env.vps exec app php artisan optimize:clear
+docker compose --env-file .env.vps exec app php artisan migrate:status
 ```
 
----
-
-## Deploy di VM yang Sama dengan Project Lain (Shared VM)
-
-Kalau 1 VM untuk banyak project Laravel, **jangan jalankan Nginx dan MySQL per-project**.  
-Setup yang benar: 1 Nginx Proxy Manager + 1 MySQL shared → semua project connect ke sini.
-
-### Gambaran arsitektur
-
-```
-Internet (port 80/443)
-       │
-       ▼
- [Nginx Proxy Manager]   ← 1x selamanya di VM, atur domain & SSL
-       │         │
-       ▼         ▼
- [kandang-berkah] [project-lain]   ← masing-masing hanya PHP-FPM
-   kb_app          app_lain
-       │         │
-       └────┬────┘
-            ▼
-      [infra_db MySQL]   ← 1x selamanya, banyak database
-      kandang_berkah
-      database_project_lain
-```
-
----
-
-### Langkah A — Setup Infrastruktur Shared (1x saja di VM)
+### Restart
 
 ```bash
-# Clone / copy folder infra ke VM
-cd infra
-docker compose up -d
+docker compose --env-file .env.vps restart
 ```
 
-Tunggu semua container jalan:
-```bash
-docker compose ps
-```
-
-**Buat database + user untuk project ini di MySQL shared:**
-```bash
-docker exec -it infra_db mysql -uroot -pGantiRootPasswordKuat
-```
-```sql
-CREATE DATABASE kandang_berkah CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'kandang_user'@'%' IDENTIFIED BY 'PasswordProjectIni';
-GRANT ALL PRIVILEGES ON kandang_berkah.* TO 'kandang_user'@'%';
-FLUSH PRIVILEGES;
-EXIT;
-```
-
-**Login ke Nginx Proxy Manager UI:**
-- Buka `http://IP_VM:81`
-- Login: `admin@example.com` / `changeme` → **ganti segera**
-
----
-
-### Langkah B — Deploy Project (pakai file shared)
-
-Edit `docker-compose.shared.yml`:
-- Isi `APP_KEY`, `APP_URL`, `DB_PASSWORD` (sesuai user yang dibuat di atas)
-- Set `SEED_DB: "true"` untuk deploy pertama
+### Menghentikan aplikasi tanpa menghapus data
 
 ```bash
-# Di folder project kandang-berkah
-docker compose -f docker-compose.shared.yml up -d --build
+docker compose --env-file .env.vps down
 ```
 
----
+## Backup dan restore database
 
-### Langkah C — Daftarkan Domain di Nginx Proxy Manager
+Backup:
 
-1. Buka `http://IP_VM:81` → **Proxy Hosts** → **Add Proxy Host**
-2. Isi:
-   - **Domain Names**: `kandangberkah.com` (atau domain/subdomain Anda)
-   - **Scheme**: `http`
-   - **Forward Hostname**: `kb_app` (nama container)
-   - **Forward Port**: `9000`
-   - ✅ Enable Websockets Support
-3. Tab **SSL** → Request Let's Encrypt certificate (gratis HTTPS otomatis)
-4. Save
-
----
-
-### Menambah Project Baru ke VM yang Sama
-
-1. Buat database baru di `infra_db` (SQL seperti di atas)
-2. Clone project baru, buat `docker-compose.shared.yml`-nya
-3. `docker compose -f docker-compose.shared.yml up -d --build`
-4. Daftarkan domain baru di Nginx Proxy Manager UI
-
-Tidak perlu restart atau ubah apapun di project lain. ✓
-
----
-
-## Konfigurasi Domain & HTTPS (Opsional)
-
-Untuk domain + SSL dengan Let's Encrypt, tambahkan Nginx Proxy Manager atau Caddy di depan stack ini. Atau ganti service `nginx` dengan konfigurasi SSL:
-
-1. Tambahkan sertifikat ke `docker/nginx/`
-2. Tambahkan server block port 443 di `default.conf`
-3. Update `APP_URL` ke `https://domain.com`
-
----
-
-## Struktur File Docker
-
-```
-bismilahfarm/
-├── Dockerfile              # Multi-stage: Node → PHP-FPM → Nginx
-├── docker-compose.yml      # Orkestrasi 3 service
-├── .dockerignore           # File yang dikecualikan dari build
-└── docker/
-    ├── entrypoint.sh       # Script startup Laravel (migrate, seed, cache)
-    ├── nginx/
-    │   └── default.conf    # Konfigurasi Nginx
-    └── php/
-        └── php.ini         # Konfigurasi PHP production
+```bash
+docker compose --env-file .env.vps exec -T db sh -c \
+  'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' \
+  > "backup-$(date +%Y%m%d-%H%M%S).sql"
 ```
 
----
+Restore:
+
+```bash
+docker compose --env-file .env.vps exec -T db sh -c \
+  'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' \
+  < backup.sql
+```
 
 ## Troubleshooting
 
-### Container `app` langsung exit
+### Port 80 atau 443 sudah digunakan
+
 ```bash
-docker compose logs app
+sudo ss -ltnp | grep -E ':80 |:443 '
+docker ps --format 'table {{.Names}}\t{{.Ports}}'
 ```
-Biasanya karena `APP_KEY` kosong atau DB belum siap. Pastikan `APP_KEY` sudah diisi.
 
-### Error "SQLSTATE: Access denied"
-Password di `DB_PASSWORD` (service app) dan `MYSQL_PASSWORD` (service db) tidak cocok.
+Hentikan service/container lama yang teridentifikasi. Jangan mengubah mapping menjadi 8080 jika domain production harus memakai HTTPS normal.
 
-### Gambar yang di-upload tidak muncul
+### Nginx gagal menemukan sertifikat
+
+Pastikan `DOMAIN` sama persis dengan folder sertifikat:
+
 ```bash
-docker compose exec app php artisan storage:link --force
+grep '^DOMAIN=' .env.vps
+sudo ls -la /etc/letsencrypt/live/
 ```
 
-### Port 80 sudah dipakai
-Ganti port di `docker-compose.yml`:
-```yaml
-nginx:
-  ports:
-    - "8080:80"   # akses via http://IP:8080
-```
+### Aplikasi atau database tidak sehat
 
-### Reset cache Laravel
 ```bash
-docker compose exec app php artisan optimize:clear
-docker compose exec app php artisan optimize
+docker compose --env-file .env.vps ps
+docker compose --env-file .env.vps logs --tail=200 app db
 ```
+
+### Gambar upload tidak muncul
+
+```bash
+docker compose --env-file .env.vps exec app php artisan storage:link --force
+docker compose --env-file .env.vps exec app php artisan optimize:clear
+```
+
+### Reset total
+
+Perintah berikut menghapus database dan seluruh gambar upload secara permanen:
+
+```bash
+docker compose --env-file .env.vps down -v
+```
+
+Jalankan hanya jika memang ingin memulai ulang dari database kosong dan sudah memiliki backup.
