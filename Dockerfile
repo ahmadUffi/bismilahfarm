@@ -85,7 +85,7 @@ FROM nginx:1.25-alpine AS nginx
 # Copy compiled public directory from app stage
 COPY --from=app /var/www/html/public /var/www/html/public
 
-# Nginx site config
-COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+# Nginx site template; image entrypoint substitutes DOMAIN at startup.
+COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
 EXPOSE 80

@@ -1,16 +1,30 @@
-# Deploy langsung ke VPS
+# Deploy langsung ke VPS dengan Nginx dan Certbot
 
-Stack ini menjalankan Caddy (HTTPS otomatis), Nginx, Laravel PHP-FPM, dan MySQL.
-Database serta gambar upload disimpan dalam Docker named volumes sehingga tetap ada setelah container dibangun ulang.
+Stack Docker menjalankan Nginx, Laravel PHP-FPM, dan MySQL. HTTPS ditangani Nginx menggunakan sertifikat Let's Encrypt dari Certbot di host VPS. Database dan gambar upload disimpan dalam Docker named volumes.
 
-## Persiapan
+## 1. DNS dan port
 
-1. Arahkan DNS record `A` domain ke IP publik VPS.
-2. Pastikan port `80` dan `443` terbuka.
-3. Install Docker Engine dan plugin Docker Compose di VPS.
-4. Clone repository dan masuk ke folder proyek.
+- Arahkan DNS record `A` domain ke IP publik VPS.
+- Buka port `80` dan `443` pada firewall VPS/provider.
+- Pastikan tidak ada Coolify, Caddy, Apache, atau Nginx lama yang memakai port tersebut.
 
-## Konfigurasi
+Cek pemakai port:
+
+```bash
+sudo ss -ltnp | grep -E ':80 |:443 '
+docker ps --format 'table {{.Names}}\t{{.Ports}}'
+```
+
+Untuk menghentikan dan menghapus container inti Coolify agar port 80/443 bebas:
+
+```bash
+sudo docker stop -t 0 coolify coolify-realtime coolify-db coolify-redis coolify-proxy coolify-sentinel || true
+sudo docker rm coolify coolify-realtime coolify-db coolify-redis coolify-proxy coolify-sentinel || true
+```
+
+Perintah tersebut belum menghapus volumes database Coolify. Backup dahulu jika ada aplikasi/data lama yang masih dibutuhkan. Penghapusan permanen volumes dan `/data/coolify` harus dilakukan terpisah setelah data dipastikan aman.
+
+## 2. Konfigurasi aplikasi
 
 ```bash
 cp .env.vps.example .env.vps
@@ -26,22 +40,70 @@ openssl rand -hex 24
 openssl rand -base64 24
 ```
 
-Masukkan hasilnya masing-masing ke `APP_KEY`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`, dan `ADMIN_PASSWORD` di `.env.vps`. Jangan commit file `.env.vps`.
+Masukkan hasilnya masing-masing ke `APP_KEY`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`, dan `ADMIN_PASSWORD`. Jangan commit `.env.vps`.
 
-## Build dan jalankan
+## 3. Install Certbot
+
+Ubuntu/Debian:
+
+```bash
+sudo apt update
+sudo apt install -y certbot
+```
+
+## 4. Buat sertifikat pertama
+
+Ganti `domain-anda.com` dan email di bawah. Perintah container sementara hanya digunakan untuk melayani challenge HTTP Certbot.
+
+```bash
+mkdir -p docker/certbot/www
+docker run --rm -d --name bismilahfarm-certbot-bootstrap \
+  -p 80:80 \
+  -v "$PWD/docker/certbot/www:/usr/share/nginx/html:ro" \
+  nginx:alpine
+
+sudo certbot certonly --webroot \
+  --webroot-path "$PWD/docker/certbot/www" \
+  --domain domain-anda.com \
+  --email admin@domain-anda.com \
+  --agree-tos \
+  --no-eff-email
+
+docker stop bismilahfarm-certbot-bootstrap
+```
+
+Pastikan sertifikat tersedia:
+
+```bash
+sudo ls /etc/letsencrypt/live/domain-anda.com/
+```
+
+## 5. Build dan jalankan
 
 ```bash
 docker compose --env-file .env.vps up -d --build
+docker compose --env-file .env.vps ps
+docker compose --env-file .env.vps logs -f app nginx
 ```
 
-Pantau status dan log startup:
+Situs tersedia di `https://domain-anda.com` dan login admin di `/login`.
+
+## 6. Renewal otomatis
+
+Certbot menyimpan metode webroot sehingga timer bawaan dapat memperpanjang sertifikat tanpa menghentikan Nginx. Buat deploy hook agar Nginx membaca sertifikat baru:
 
 ```bash
-docker compose --env-file .env.vps ps
-docker compose --env-file .env.vps logs -f app caddy
+sudo tee /etc/letsencrypt/renewal-hooks/deploy/reload-bismilahfarm-nginx >/dev/null <<'EOF'
+#!/bin/sh
+cd /PATH/ABSOLUT/KE/PROJECT
+docker compose --env-file .env.vps exec -T nginx nginx -s reload
+EOF
+
+sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/reload-bismilahfarm-nginx
+sudo certbot renew --dry-run
 ```
 
-Saat DNS sudah aktif, buka `https://DOMAIN_ANDA`. Login admin tersedia di `/login` menggunakan `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `.env.vps`.
+Ganti `/PATH/ABSOLUT/KE/PROJECT` dengan lokasi repository di VPS.
 
 ## Update aplikasi
 
@@ -50,10 +112,4 @@ git pull
 docker compose --env-file .env.vps up -d --build
 ```
 
-Migrasi berjalan otomatis. Seeder aman dijalankan ulang dan tidak menimpa admin maupun produk yang telah ada.
-
-## Backup database
-
-```bash
-docker compose --env-file .env.vps exec db sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > backup.sql
-```
+Migrasi berjalan otomatis dan seeder tidak menimpa admin maupun produk yang telah ada.

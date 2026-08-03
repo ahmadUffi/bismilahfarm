@@ -1,44 +1,30 @@
 name: bismilahfarm
 
 services:
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    environment:
-      DOMAIN: "${DOMAIN:?DOMAIN wajib diisi}"
-      ACME_EMAIL: "${ACME_EMAIL:?ACME_EMAIL wajib diisi}"
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      nginx:
-        condition: service_healthy
-    networks:
-      - web
-
   nginx:
     build:
       context: .
       target: nginx
     restart: unless-stopped
+    environment:
+      DOMAIN: "${DOMAIN:?DOMAIN wajib diisi}"
+    ports:
+      - "80:80"
+      - "443:443"
     volumes:
       - storage_data:/var/www/html/storage/app/public:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./docker/certbot/www:/var/www/certbot:ro
     depends_on:
       app:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/up"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/nginx-health"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 15s
     networks:
-      - web
       - backend
 
   app:
@@ -115,10 +101,6 @@ volumes:
   db_data:
   storage_data:
   bootstrap_cache:
-  caddy_data:
-  caddy_config:
 
 networks:
-  web:
   backend:
-    internal: true
