@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Models\Kambing;
 use App\Models\Setting;
 use App\Models\User;
+use Database\Seeders\AdminUserSeeder;
 use Database\Seeders\KambingSeeder;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -114,6 +116,17 @@ class AdminSmokeTest extends TestCase
             'password_confirmation' => 'rahasia-baru-123',
         ])->assertSessionHasNoErrors();
 
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('rahasia-baru-123', $admin->fresh()->password));
+        $this->assertTrue(Hash::check('rahasia-baru-123', $admin->fresh()->password));
+    }
+
+    public function test_reseeding_does_not_reset_an_existing_admin_password(): void
+    {
+        $this->seed(AdminUserSeeder::class);
+        $admin = User::firstOrFail();
+        $admin->update(['password' => Hash::make('password-yang-sudah-diubah')]);
+
+        $this->seed(AdminUserSeeder::class);
+
+        $this->assertTrue(Hash::check('password-yang-sudah-diubah', $admin->fresh()->password));
     }
 }

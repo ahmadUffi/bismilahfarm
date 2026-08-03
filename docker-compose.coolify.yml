@@ -1,0 +1,87 @@
+services:
+  nginx:
+    build:
+      context: .
+      target: nginx
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - storage_data:/var/www/html/storage/app/public:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    environment:
+      APP_NAME: "${APP_NAME:-Kandang Berkah}"
+      APP_ENV: production
+      APP_KEY: "${APP_KEY:?APP_KEY wajib diisi}"
+      APP_DEBUG: "false"
+      APP_URL: "${APP_URL:?APP_URL wajib diisi}"
+      APP_LOCALE: "${APP_LOCALE:-id}"
+      APP_FALLBACK_LOCALE: "${APP_FALLBACK_LOCALE:-id}"
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: "${LOG_LEVEL:-error}"
+
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: "${DB_DATABASE:-kandang_berkah}"
+      DB_USERNAME: "${DB_USERNAME:-kandang}"
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD wajib diisi}"
+      DB_WAIT_RETRIES: "${DB_WAIT_RETRIES:-60}"
+
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      SESSION_SECURE_COOKIE: "true"
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: public
+
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@kandangberkah.id}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?ADMIN_PASSWORD wajib diisi}"
+      SEED_DB: "${SEED_DB:-false}"
+    volumes:
+      - storage_data:/var/www/html/storage/app/public
+      - bootstrap_cache:/var/www/html/bootstrap/cache
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q '^php-fpm' /proc/1/comm"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "${DB_DATABASE:-kandang_berkah}"
+      MYSQL_USER: "${DB_USERNAME:-kandang}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD wajib diisi}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD wajib diisi}"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --user=\"$$MYSQL_USER\" --password=\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  db_data:
+  storage_data:
+  bootstrap_cache:

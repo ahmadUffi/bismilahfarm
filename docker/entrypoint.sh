@@ -7,6 +7,8 @@ echo "╚═══════════════════════�
 
 # ── Tunggu database siap ──────────────────────────────────────
 echo "► Menunggu koneksi database..."
+DB_WAIT_RETRIES="${DB_WAIT_RETRIES:-60}"
+attempt=1
 until php -r "
     try {
         \$pdo = new PDO(
@@ -20,7 +22,14 @@ until php -r "
         exit(1);
     }
 " 2>/dev/null | grep -q ok; do
+    if [ "$attempt" -ge "$DB_WAIT_RETRIES" ]; then
+        echo ""
+        echo "✗ Database tidak dapat dihubungi setelah $DB_WAIT_RETRIES percobaan."
+        exit 1
+    fi
+
     printf '.'
+    attempt=$((attempt + 1))
     sleep 2
 done
 echo ""
